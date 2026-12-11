@@ -48,4 +48,33 @@ describe("smoke tests", () => {
 
     cy.findByText("No notes yet");
   });
+
+  it("should allow you to edit a note", () => {
+    const testNote = {
+      title: faker.lorem.words(1),
+      body: faker.lorem.sentences(1),
+    };
+    const editedTitle = `${testNote.title} edited`;
+    cy.login();
+
+    cy.visitAndCheck("/notes/new");
+
+    cy.findByRole("textbox", { name: /title/i }).type(testNote.title);
+    cy.findByRole("textbox", { name: /body/i }).type(testNote.body);
+    cy.findByRole("button", { name: /save/i }).click();
+
+    cy.findByRole("button", { name: /edit/i }).click();
+    cy.findByRole("textbox", { name: /title/i }).clear();
+    cy.findByRole("button", { name: /save/i }).click();
+    cy.findByText("Title is required");
+
+    cy.findByRole("textbox", { name: /title/i }).type(editedTitle);
+    cy.findByRole("button", { name: /save/i }).click();
+
+    cy.findByRole("heading", { name: editedTitle });
+    cy.findByRole("button", { name: /edit/i });
+
+    cy.findByRole("button", { name: /delete/i }).click();
+    cy.findByText("No notes yet");
+  });
 });

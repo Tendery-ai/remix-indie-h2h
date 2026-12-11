@@ -50,3 +50,15 @@ export function deleteNote({
     where: { id, userId },
   });
 }
+
+export function updateNote({
+  id,
+  title,
+  body,
+  userId,
+}: Pick<Note, "id" | "title" | "body"> & { userId: User["id"] }) {
+  return prisma.note.updateMany({
+    where: { id, userId },
+    data: { title, body },
+  });
+}

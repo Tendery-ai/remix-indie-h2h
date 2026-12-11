@@ -4,28 +4,19 @@ import { Form, useActionData } from "@remix-run/react";
 import { useEffect, useRef } from "react";
 
 import { createNote } from "~/models/note.server";
+import { parseNoteFields } from "~/models/note.validation";
 import { requireUserId } from "~/session.server";
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const userId = await requireUserId(request);
 
-  const formData = await request.formData();
-  const title = formData.get("title");
-  const body = formData.get("body");
+  const fields = parseNoteFields(await request.formData());
 
-  if (typeof title !== "string" || title.length === 0) {
-    return json(
-      { errors: { body: null, title: "Title is required" } },
-      { status: 400 },
-    );
+  if (!fields.ok) {
+    return json({ errors: fields.errors }, { status: 400 });
   }
 
-  if (typeof body !== "string" || body.length === 0) {
-    return json(
-      { errors: { body: "Body is required", title: null } },
-      { status: 400 },
-    );
-  }
+  const { body, title } = fields;
 
   const note = await createNote({ body, title, userId });
 
