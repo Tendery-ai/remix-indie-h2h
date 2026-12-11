@@ -44,6 +44,19 @@ describe("smoke tests", () => {
     cy.findByRole("textbox", { name: /body/i }).type(testNote.body);
     cy.findByRole("button", { name: /save/i }).click();
 
+    const updatedNote = {
+      title: faker.lorem.words(2),
+      body: faker.lorem.sentences(2),
+    };
+    cy.findByRole("button", { name: /edit/i }).click();
+    cy.findByRole("textbox", { name: /title/i }).clear();
+    cy.findByRole("textbox", { name: /title/i }).type(updatedNote.title);
+    cy.findByRole("textbox", { name: /body/i }).clear();
+    cy.findByRole("textbox", { name: /body/i }).type(updatedNote.body);
+    cy.findByRole("button", { name: /save/i }).click();
+    cy.findByRole("heading", { name: updatedNote.title });
+    cy.findByText(updatedNote.body);
+
     cy.findByRole("button", { name: /delete/i }).click();
 
     cy.findByText("No notes yet");
