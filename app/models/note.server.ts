@@ -42,6 +42,20 @@ export function createNote({
   });
 }
 
+export function updateNote({
+  id,
+  body,
+  title,
+  userId,
+}: Pick<Note, "id" | "body" | "title"> & { userId: User["id"] }) {
+  // updateMany scopes the write to the owner: a note id that belongs to
+  // someone else matches nothing and updates nothing.
+  return prisma.note.updateMany({
+    where: { id, userId },
+    data: { title, body },
+  });
+}
+
 export function deleteNote({
   id,
   userId,
